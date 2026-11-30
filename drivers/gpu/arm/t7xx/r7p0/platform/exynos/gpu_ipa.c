@@ -142,8 +142,12 @@ int kbase_platform_dvfs_freq_to_power(int freq)
 	unsigned long flags;
 	unsigned long long power;
 	struct kbase_device *kbdev = pkbdev;
-	struct exynos_context *platform = (struct exynos_context *) kbdev->platform_context;
+	struct exynos_context *platform;
 
+	if (!kbdev || !kbdev->platform_context) {
+		return 2000;
+	}
+	platform = (struct exynos_context *)kbdev->platform_context;
 	if (!platform) {
 		GPU_LOG(DVFS_ERROR, DUMMY, 0u, 0u, "%s: platform context (0x%p) is not initialized\n", __func__, platform);
 		return -1;
@@ -179,8 +183,12 @@ int kbase_platform_dvfs_power_to_freq(int power)
 	unsigned int vol;
 	u64 _power;
 	struct kbase_device *kbdev = pkbdev;
-	struct exynos_context *platform = (struct exynos_context *) kbdev->platform_context;
+	struct exynos_context *platform;
 
+	if (!kbdev || !kbdev->platform_context) {
+		return 2000;
+	}
+	platform = (struct exynos_context *)kbdev->platform_context;
 	if (!platform) {
 		GPU_LOG(DVFS_ERROR, DUMMY, 0u, 0u, "%s: platform context (0x%p) is not initialized\n", __func__, platform);
 		return -1;
@@ -208,7 +216,11 @@ void gpu_ipa_dvfs_get_utilisation_stats(struct mali_debug_utilisation_stats *sta
 #ifdef CONFIG_MALI_DVFS
 	unsigned long flags;
 	struct kbase_device *kbdev = pkbdev;
-	struct exynos_context *platform = (struct exynos_context *)kbdev->platform_context;
+	struct exynos_context *platform;
+	if (!kbdev || !kbdev->platform_context) {
+		return;
+	}
+	platform = (struct exynos_context *)kbdev->platform_context;
 	if (!platform) {
 		GPU_LOG(DVFS_ERROR, DUMMY, 0u, 0u, "%s: platform context (0x%p) is not initialized\n", __func__, platform);
 		return ;
@@ -229,8 +241,12 @@ int gpu_ipa_dvfs_max_lock(int clock)
 {
 #ifdef CONFIG_MALI_DVFS
 	struct kbase_device *kbdev = pkbdev;
-	struct exynos_context *platform = (struct exynos_context *)kbdev->platform_context;
+	struct exynos_context *platform;
 
+	if (!kbdev || !kbdev->platform_context) {
+		return 500;
+	}
+	platform = (struct exynos_context *)kbdev->platform_context;
 	if (!platform) {
 		GPU_LOG(DVFS_ERROR, DUMMY, 0u, 0u, "%s: platform context (0x%p) is not initialized\n", __func__, platform);
 		return -ENODEV;
@@ -245,8 +261,12 @@ int gpu_ipa_dvfs_max_unlock(void)
 {
 #ifdef CONFIG_MALI_DVFS
 	struct kbase_device *kbdev = pkbdev;
-	struct exynos_context *platform = (struct exynos_context *)kbdev->platform_context;
+	struct exynos_context *platform;
 
+	if (!kbdev || !kbdev->platform_context) {
+		return 500;
+	}
+	platform = (struct exynos_context *)kbdev->platform_context;
 	if (!platform) {
 		GPU_LOG(DVFS_ERROR, DUMMY, 0u, 0u, "%s: platform context (0x%p) is not initialized\n", __func__, platform);
 		return -ENODEV;
@@ -260,12 +280,12 @@ int gpu_ipa_dvfs_max_unlock(void)
 int get_ipa_dvfs_max_freq(void)
 {
 	struct kbase_device *kbdev = pkbdev;
-	struct exynos_context *platform = (struct exynos_context *)kbdev->platform_context;
+	struct exynos_context *platform;
 
-	if (!platform) {
-		GPU_LOG(DVFS_ERROR, DUMMY, 0u, 0u, "%s: platform context (0x%p) is not initialized\n", __func__, platform);
-		return -ENODEV;
+	if (!kbdev || !kbdev->platform_context) {
+		return 500;
 	}
+	platform = (struct exynos_context *)kbdev->platform_context;
 
 	return platform->gpu_max_clock;
 }

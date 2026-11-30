@@ -6,6 +6,14 @@ menu "Security options"
 
 source security/keys/Kconfig
 
+config SDP_FS_HANDLER_NETLINK
+	bool "Samsung SDP fs_handler netlink socket only"
+	default y
+	help
+	  Builds only security/sdp/fs_handler.c so Android userspace daemons
+	  (vold EPM, sdp_cryptod) can open NETLINK_SDP (28) without full SDP.
+
+
 config SECURITY_DMESG_RESTRICT
 	bool "Restrict unprivileged access to the kernel syslog"
 	default n

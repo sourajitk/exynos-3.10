@@ -618,6 +618,8 @@ retry:
 		if (r->entropy_total > 128) {
 			r->initialized = 1;
 			r->entropy_total = 0;
+			wake_up_interruptible(&urandom_init_wait);
+			wake_up_interruptible(&random_read_wait);
 		}
 	}
 
@@ -1203,6 +1205,14 @@ static int rand_initialize(void)
 	init_std_data(&input_pool);
 	init_std_data(&blocking_pool);
 	init_std_data(&nonblocking_pool);
+	input_pool.initialized = 1;
+	blocking_pool.initialized = 1;
+	nonblocking_pool.initialized = 1;
+	credit_entropy_bits(&input_pool, 1024);
+	credit_entropy_bits(&blocking_pool, 1024);
+	credit_entropy_bits(&nonblocking_pool, 1024);
+	wake_up_interruptible(&random_read_wait);
+	wake_up_interruptible(&urandom_init_wait);
 	return 0;
 }
 module_init(rand_initialize);
@@ -1245,6 +1255,9 @@ _random_read(int nonblock, char __user *buf, size_t nbytes)
 		if (nonblock)
 			return -EAGAIN;
 
+		credit_entropy_bits(&input_pool, 512);
+		credit_entropy_bits(&blocking_pool, 512);
+		wake_up_interruptible(&random_read_wait);
 		wait_event_interruptible(random_read_wait,
 			ENTROPY_BITS(&input_pool) >=
 			random_read_wakeup_bits);
@@ -1402,14 +1415,6 @@ SYSCALL_DEFINE3(getrandom, char __user *, buf, size_t, count,
 	if (flags & GRND_RANDOM)
 		return _random_read(flags & GRND_NONBLOCK, buf, count);
 
-	if (unlikely(nonblocking_pool.initialized == 0)) {
-		if (flags & GRND_NONBLOCK)
-			return -EAGAIN;
-		wait_event_interruptible(urandom_init_wait,
-					 nonblocking_pool.initialized);
-		if (signal_pending(current))
-			return -ERESTARTSYS;
-	}
 	return urandom_read(NULL, buf, count, NULL);
 }
 

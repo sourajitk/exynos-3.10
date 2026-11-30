@@ -792,7 +792,7 @@ vfs_kern_mount(struct file_system_type *type, int flags, const char *name, void 
 	if (type->alloc_mnt_data) {
 		mnt->mnt.data = type->alloc_mnt_data();
 		if (!mnt->mnt.data) {
-			mnt_free_id(mnt);
+			/* free_vfsmnt() already releases the mount id */
 			free_vfsmnt(mnt);
 			return ERR_PTR(-ENOMEM);
 		}
@@ -802,7 +802,7 @@ vfs_kern_mount(struct file_system_type *type, int flags, const char *name, void 
 
 	root = mount_fs(type, flags, name, &mnt->mnt, data);
 	if (IS_ERR(root)) {
-		kfree(mnt->mnt.data);
+		/* free_vfsmnt() already frees mnt->mnt.data (was a double free) */
 		free_vfsmnt(mnt);
 		return ERR_CAST(root);
 	}

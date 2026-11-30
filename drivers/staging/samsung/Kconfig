@@ -49,6 +49,14 @@ menuconfig SEC_DEBUG
 	help
 	  Samsung TN Ramdump Feature. Use INFORM3 and magic number at 0xc0000000.
 
+config VIORA_PANIC_RECOVERY
+	bool "Reboot to recovery after a kernel panic (instead of upload mode / boot loop)"
+	default y
+	depends on SEC_DEBUG
+	help
+	  After a kernel panic the log is kept (last_kmsg), the Samsung upload magic is cleared and the
+	  device reboots into recovery so a bad kernel can be replaced without a manual key combination.
+
 comment "BSP Feature"
 menuconfig SEC_BSP
 	bool "Samsung TN BSP Feature"

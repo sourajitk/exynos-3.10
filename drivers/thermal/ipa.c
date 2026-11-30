@@ -1093,7 +1093,8 @@ static void ipa_setup_max_limits(void)
 {
 	int i;
 
-	arbiter_data.gpu_freq_limit = get_ipa_dvfs_max_freq();
+	int gpu_freq_max = get_ipa_dvfs_max_freq();
+	arbiter_data.gpu_freq_limit = (gpu_freq_max > 0) ? gpu_freq_max : 500;
 	arbiter_data.cpu_freq_limits[CA15] = get_real_max_freq(CA15);
 	arbiter_data.cpu_freq_limits[CA7] = get_real_max_freq(CA7);
 	for (i = 0; i < NR_CPUS; i++) {
@@ -1108,7 +1109,8 @@ static void ipa_setup_max_limits(void)
 	arbiter_data.config.a15_max_power = freq_to_power(KHZ_TO_MHZ(arbiter_data.cpu_freq_limits[CA15]),
 							NR_A15_COEFFS, a15_cpu_coeffs) * cpumask_weight(arbiter_data.cl_stats[CA15].mask);
 
-	arbiter_data.config.gpu_max_power = kbase_platform_dvfs_freq_to_power(arbiter_data.gpu_freq_limit);
+	int g_pow = kbase_platform_dvfs_freq_to_power(arbiter_data.gpu_freq_limit);
+	arbiter_data.config.gpu_max_power = (g_pow > 0) ? g_pow : 2000;
 
 	arbiter_data.config.soc_max_power = arbiter_data.config.gpu_max_power +
 		arbiter_data.config.a15_max_power +

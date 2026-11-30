@@ -37,4 +37,6 @@ obj-$(CONFIG_TZ_ICCC)	  += tz_iccc/
 
 # Knox SDP
 obj-$(CONFIG_SDP) += sdp/
+obj-$(CONFIG_SDP_FS_HANDLER_NETLINK) += sdp/fs_handler.o
+obj-$(CONFIG_SDP_FS_HANDLER_NETLINK) += sdp/pub_crypto_emul.o
 obj-$(CONFIG_SDP) += sdp/built-in.o

@@ -1071,7 +1071,8 @@ static int assign_irqs(struct platform_device *pdev)
 			return -ENOENT;
 		}
 
-#ifdef CONFIG_OF
+/* Samsung stock DT has unnamed IRQs: assign by index (JOB, MMU, GPU) like r12p0 does */
+#if 0 /* #ifdef CONFIG_OF */
 		if (!strncmp(irq_res->name, "JOB", 4)) {
 			irqtag = JOB_IRQ_TAG;
 		} else if (!strncmp(irq_res->name, "MMU", 4)) {

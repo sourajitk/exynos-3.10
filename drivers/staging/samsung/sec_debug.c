@@ -636,7 +636,18 @@ static inline void sec_debug_hw_reset(void)
 
 	outer_flush_all();
 	pr_emerg("(%s) ...\n", __func__);
+#ifdef CONFIG_VIORA_PANIC_RECOVERY
+	/*
+	 * Viora: never fall into Samsung's upload mode / boot loop after a panic. Disarm the upload magic and reboot straight
+	 * into recovery (TWRP) so the failed boot can be inspected (last_kmsg) and a good kernel flashed.
+	 */
+	sec_debug_set_upload_magic(0x0, NULL);
+	__raw_writel(0, EXYNOS_INFORM3);
+	__raw_writel(0, EXYNOS_INFORM6);
+	mach_restart(0, "recovery");
+#else
 	mach_restart(0, 0);
+#endif
 
 	while (1) {
 		pr_err("should not be happend\n");

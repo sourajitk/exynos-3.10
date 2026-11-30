@@ -19,6 +19,8 @@
 /* #define VERBOSE_DEBUG */
 
 #include <linux/blkdev.h>
+#include <linux/uio.h>
+#include <linux/aio.h>
 #include <linux/pagemap.h>
 #include <linux/export.h>
 #include <linux/hid.h>
@@ -1027,12 +1029,56 @@ static long ffs_epfile_ioctl(struct file *file, unsigned code,
 	return ret;
 }
 
+/*
+ * Minimal AIO support for userspace (Android 10 adbd submits reads/writes with
+ * io_submit). We complete synchronously inside io_submit: this blocks the
+ * submitting thread until the transfer finishes, which matches what adbd's
+ * dedicated read/write worker threads expect on a 3.10 kernel.
+ */
+static ssize_t ffs_epfile_aio_rw(struct kiocb *kiocb, const struct iovec *iov,
+				 unsigned long nr_segs, int read)
+{
+	ssize_t total = 0;
+	unsigned long i;
+
+	for (i = 0; i < nr_segs; i++) {
+		ssize_t ret;
+
+		if (!iov[i].iov_len)
+			continue;
+		ret = ffs_epfile_io(kiocb->ki_filp, iov[i].iov_base,
+				    iov[i].iov_len, read);
+		if (ret < 0)
+			return total ? total : ret;
+		total += ret;
+		if ((size_t)ret < iov[i].iov_len)
+			break;
+	}
+	return total;
+}
+
+static ssize_t ffs_epfile_aio_write(struct kiocb *kiocb, const struct iovec *iov,
+				    unsigned long nr_segs, loff_t pos)
+{
+	ENTER();
+	return ffs_epfile_aio_rw(kiocb, iov, nr_segs, 0);
+}
+
+static ssize_t ffs_epfile_aio_read(struct kiocb *kiocb, const struct iovec *iov,
+				   unsigned long nr_segs, loff_t pos)
+{
+	ENTER();
+	return ffs_epfile_aio_rw(kiocb, iov, nr_segs, 1);
+}
+
 static const struct file_operations ffs_epfile_operations = {
 	.llseek =	no_llseek,
 
 	.open =		ffs_epfile_open,
 	.write =	ffs_epfile_write,
 	.read =		ffs_epfile_read,
+	.aio_write =	ffs_epfile_aio_write,
+	.aio_read =	ffs_epfile_aio_read,
 	.release =	ffs_epfile_release,
 	.unlocked_ioctl =	ffs_epfile_ioctl,
 };

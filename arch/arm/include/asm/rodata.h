@@ -14,10 +14,10 @@
 
 #ifndef __ASSEMBLY__
 
-#ifdef CONFIG_DEBUG_RODATA
-
 int set_memory_rw(unsigned long virt, int numpages);
 int set_memory_ro(unsigned long virt, int numpages);
+
+#ifdef CONFIG_DEBUG_RODATA
 
 void mark_rodata_ro(void);
 void set_kernel_text_rw(void);

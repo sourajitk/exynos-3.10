@@ -194,6 +194,25 @@ static DEFINE_TIMER(seed_timer, __prandom_timer, 0, 0);
 	add_timer(&seed_timer);
 }
 
+void prandom_seed_full_state(struct rnd_state __percpu *pcpu_state)
+{
+	int i;
+
+	for_each_possible_cpu(i) {
+		struct rnd_state *state = &per_cpu(net_rand_state, i);
+		u32 seeds[3];
+
+		get_random_bytes(&seeds, sizeof(seeds));
+		state->s1 = __seed(seeds[0], 2);
+		state->s2 = __seed(seeds[1], 8);
+		state->s3 = __seed(seeds[2], 16);
+
+		/* mix it in */
+		prandom_u32_state(state);
+	}
+}
+EXPORT_SYMBOL(prandom_seed_full_state);
+
 /*
  *	Generate better values after random number generator
  *	is fully initialized.

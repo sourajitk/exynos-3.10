@@ -843,6 +843,23 @@ void __percpu *__alloc_percpu(size_t size, size_t align)
 EXPORT_SYMBOL_GPL(__alloc_percpu);
 
 /**
+ * __alloc_percpu_gfp - allocate dynamic percpu area
+ * @size: size of area to allocate in bytes
+ * @align: alignment of area (max PAGE_SIZE)
+ * @gfp: allocation flags
+ *
+ * The 3.10 allocator always allocates with sleepable (GFP_KERNEL) semantics, so atomic
+ * requests cannot be honoured; callers (BPF maps) only ask for atomic memory when a
+ * map is created without preallocation, which Android does not use.
+ */
+void __percpu *__alloc_percpu_gfp(size_t size, size_t align, gfp_t gfp)
+{
+	WARN_ON_ONCE(!(gfp & __GFP_WAIT));
+	return __alloc_percpu(size, align);
+}
+EXPORT_SYMBOL_GPL(__alloc_percpu_gfp);
+
+/**
  * __alloc_reserved_percpu - allocate reserved percpu area
  * @size: size of area to allocate in bytes
  * @align: alignment of area (max PAGE_SIZE)
